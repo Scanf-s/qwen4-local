@@ -1,0 +1,11 @@
+/models/
+/runtime/
+/downloads/
+/experiments/
+/evaluation/work/
+__pycache__/
+*.py[cod]
+*.gguf
+*.gguf.part
+*.tar.gz
+*.log

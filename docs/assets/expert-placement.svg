@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">Single-server expert placement on RTX 3060 Ti (8 GiB VRAM)</title>
+  <desc id="chart-desc">Comparison of median total latency (split into time to first token and decode time) and minimum free VRAM across four MoE expert placement settings: all experts on CPU (21.42 s, 3,406 MiB free), 38 layers on CPU (20.35 s, 2,530 MiB free), 36 layers on CPU (19.81 s, 1,676 MiB free), and 34 layers on CPU (18.63 s, 805 MiB free).</desc>
+
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+      .title { font-size: 16px; font-weight: 600; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .col-head { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .col-sub { font-size: 10.5px; fill: #64748b; }
+      .row-label { font-size: 12.5px; font-weight: 600; fill: #0f172a; }
+      .row-flag { font-size: 10.5px; fill: #64748b; }
+      .val { font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .delta { font-size: 11px; font-weight: 600; fill: #0f766e; }
+      .delta-muted { font-size: 11px; fill: #64748b; }
+      .axis { font-size: 10px; fill: #64748b; }
+      .legend { font-size: 10.5px; fill: #475569; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; }
+      .axis-line { stroke: #cbd5e1; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Card container -->
+  <rect x="0.5" y="0.5" width="879" height="339" rx="12" fill="#ffffff" stroke="#d0d7de" />
+
+  <!-- Header -->
+  <text x="24" y="32" class="font title">Single-server expert placement on RTX 3060 Ti (8 GiB VRAM)</text>
+  <text x="24" y="51" class="font subtitle">Fixed coding patch prompt (1,482 input / 240 output tokens, 16K context, median of 3 runs)</text>
+  <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- Panel column headings -->
+  <text x="24" y="88" class="font col-head">MoE expert placement</text>
+  <text x="24" y="102" class="font col-sub">First N layers on CPU</text>
+
+  <text x="210" y="88" class="font col-head">Median response time</text>
+  <text x="210" y="102" class="font col-sub">Lower is faster (first token + decode)</text>
+
+  <text x="580" y="88" class="font col-head">Minimum free VRAM</text>
+  <text x="580" y="102" class="font col-sub">Higher leaves more headroom</text>
+
+  <!-- Subtle highlight band for fastest row (34 layers) -->
+  <rect x="16" y="246" width="848" height="44" rx="6" fill="#f8fafc" />
+
+  <!-- Latency gridlines (x=210 to x=450 => 240px for 25s => 9.6 px/s) -->
+  <line x1="210" y1="112" x2="210" y2="290" class="axis-line" />
+  <line x1="258" y1="112" x2="258" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="306" y1="112" x2="306" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="354" y1="112" x2="354" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="402" y1="112" x2="402" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="450" y1="112" x2="450" y2="290" class="grid" stroke-dasharray="2,2" />
+
+  <!-- Latency axis labels -->
+  <text x="210" y="304" text-anchor="middle" class="font axis">0 s</text>
+  <text x="258" y="304" text-anchor="middle" class="font axis">5 s</text>
+  <text x="306" y="304" text-anchor="middle" class="font axis">10 s</text>
+  <text x="354" y="304" text-anchor="middle" class="font axis">15 s</text>
+  <text x="402" y="304" text-anchor="middle" class="font axis">20 s</text>
+  <text x="450" y="304" text-anchor="middle" class="font axis">25 s</text>
+
+  <!-- VRAM gridlines (x=580 to x=780 => 200px for 4000 MiB => 0.05 px/MiB) -->
+  <line x1="580" y1="112" x2="580" y2="290" class="axis-line" />
+  <line x1="630" y1="112" x2="630" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="680" y1="112" x2="680" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="730" y1="112" x2="730" y2="290" class="grid" stroke-dasharray="2,2" />
+  <line x1="780" y1="112" x2="780" y2="290" class="grid" stroke-dasharray="2,2" />
+
+  <!-- VRAM axis labels -->
+  <text x="580" y="304" text-anchor="middle" class="font axis">0</text>
+  <text x="630" y="304" text-anchor="middle" class="font axis">1,000</text>
+  <text x="680" y="304" text-anchor="middle" class="font axis">2,000</text>
+  <text x="730" y="304" text-anchor="middle" class="font axis">3,000</text>
+  <text x="780" y="304" text-anchor="middle" class="font axis">4,000 MiB</text>
+
+  <!-- Row 1: All experts on CPU (y center 134) -->
+  <text x="24" y="131" class="font row-label">All on CPU</text>
+  <text x="24" y="146" class="mono row-flag">--cpu-moe (default)</text>
+  <!-- Latency: 12.37s * 9.6 = 118.8px; 9.05s * 9.6 = 86.9px; total = 205.6px -->
+  <rect x="210" y="122" width="118.8" height="22" rx="3" fill="#2563eb" />
+  <rect x="328.8" y="122" width="86.9" height="22" rx="3" fill="#93c5fd" />
+  <rect x="326.8" y="122" width="4" height="22" fill="#2563eb" />
+  <text x="424" y="137" class="font val">21.42 s <tspan dx="4" class="delta-muted">baseline</tspan></text>
+  <!-- VRAM: 3406 * 0.05 = 170.3px -->
+  <rect x="580" y="122" width="170.3" height="22" rx="3" fill="#10b981" />
+  <text x="758" y="137" class="font val">3,406 MiB</text>
+
+  <!-- Row 2: 38 layers on CPU (y center 178) -->
+  <text x="24" y="175" class="font row-label">38 layers on CPU</text>
+  <text x="24" y="190" class="mono row-flag">--cpu-expert-layers 38</text>
+  <!-- Latency: 11.92s * 9.6 = 114.4px; 8.43s * 9.6 = 80.9px; total = 195.4px -->
+  <rect x="210" y="166" width="114.4" height="22" rx="3" fill="#2563eb" />
+  <rect x="324.4" y="166" width="80.9" height="22" rx="3" fill="#93c5fd" />
+  <rect x="322.4" y="166" width="4" height="22" fill="#2563eb" />
+  <text x="414" y="181" class="font val">20.35 s <tspan dx="4" class="delta">-5.0%</tspan></text>
+  <!-- VRAM: 2530 * 0.05 = 126.5px -->
+  <rect x="580" y="166" width="126.5" height="22" rx="3" fill="#10b981" />
+  <text x="715" y="181" class="font val">2,530 MiB</text>
+
+  <!-- Row 3: 36 layers on CPU (y center 222) -->
+  <text x="24" y="219" class="font row-label">36 layers on CPU</text>
+  <text x="24" y="234" class="mono row-flag">--cpu-expert-layers 36</text>
+  <!-- Latency: 11.33s * 9.6 = 108.8px; 8.48s * 9.6 = 81.4px; total = 190.2px -->
+  <rect x="210" y="210" width="108.8" height="22" rx="3" fill="#2563eb" />
+  <rect x="318.8" y="210" width="81.4" height="22" rx="3" fill="#93c5fd" />
+  <rect x="316.8" y="210" width="4" height="22" fill="#2563eb" />
+  <text x="408" y="225" class="font val">19.81 s <tspan dx="4" class="delta">-7.5%</tspan></text>
+  <!-- VRAM: 1676 * 0.05 = 83.8px -->
+  <rect x="580" y="210" width="83.8" height="22" rx="3" fill="#0ea5e9" />
+  <text x="672" y="225" class="font val">1,676 MiB</text>
+
+  <!-- Row 4: 34 layers on CPU (y center 266) -->
+  <text x="24" y="263" class="font row-label">34 layers on CPU</text>
+  <text x="24" y="278" class="mono row-flag">--cpu-expert-layers 34</text>
+  <!-- Latency: 10.61s * 9.6 = 101.9px; 8.02s * 9.6 = 77.0px; total = 178.8px -->
+  <rect x="210" y="254" width="101.9" height="22" rx="3" fill="#1d4ed8" />
+  <rect x="311.9" y="254" width="77.0" height="22" rx="3" fill="#60a5fa" />
+  <rect x="309.9" y="254" width="4" height="22" fill="#1d4ed8" />
+  <text x="397" y="269" class="font val">18.63 s <tspan dx="4" class="delta">-13.0%</tspan></text>
+  <!-- VRAM: 805 * 0.05 = 40.25px -->
+  <rect x="580" y="254" width="40.3" height="22" rx="3" fill="#f59e0b" />
+  <text x="628" y="269" class="font val">805 MiB</text>
+
+  <!-- Footer legend -->
+  <line x1="24" y1="314" x2="856" y2="314" stroke="#e2e8f0" stroke-width="1" />
+
+  <rect x="24" y="322" width="10" height="10" rx="2" fill="#2563eb" />
+  <text x="39" y="331" class="font legend">Time to first token</text>
+
+  <rect x="158" y="322" width="10" height="10" rx="2" fill="#93c5fd" />
+  <text x="173" y="331" class="font legend">Decode time</text>
+
+  <rect x="262" y="322" width="10" height="10" rx="2" fill="#10b981" />
+  <text x="277" y="331" class="font legend">High VRAM headroom</text>
+
+  <rect x="412" y="322" width="10" height="10" rx="2" fill="#0ea5e9" />
+  <text x="427" y="331" class="font legend">Shared GPU</text>
+
+  <rect x="510" y="322" width="10" height="10" rx="2" fill="#f59e0b" />
+  <text x="525" y="331" class="font legend">Dedicated GPU (tight VRAM)</text>
+
+  <text x="856" y="331" text-anchor="end" class="font legend">Source: docs/results.md</text>
+</svg>
