@@ -60,7 +60,7 @@ python3 -m qwen4 bench
 python3 -m qwen4 bench --runs 5 --json
 ```
 
-`bench` runs one warm-up request, executes three timed streaming requests with prompt caching disabled, and polls `nvidia-smi` to capture peak used and minimum free VRAM. A separate `read_file` request with `tool_choice=required` checks the response format and arguments. The [OpenCode session](https://github.com/Scanf-s/agent-rangers/blob/main/docs/agents.md#verified-opencode-session) checks tool selection and execution in the agent itself.
+`bench` runs one warm-up request, executes three timed streaming requests with prompt caching disabled, and polls `nvidia-smi` to capture peak used and minimum free VRAM. A separate `read_file` request with `tool_choice=required` checks the response format and arguments. This check covers the API response only. It does not test how an agent chooses and runs tools.
 
 With the combined batch and MTP profile, `python3 -m qwen4 bench --max-tokens 128` reached a median **3.01 s** to first token, **172.48 tok/s** prefill, **31.62 tok/s** decode, and **7.06 s** total. Each run processed 519 input tokens and reached the 128-token output cap. Peak used VRAM was **7,265 MiB**, the minimum reported free VRAM was **760 MiB**, and the `read_file` format check passed.
 
@@ -78,5 +78,5 @@ With the combined batch and MTP profile, `python3 -m qwen4 bench --max-tokens 12
    | `--n-cpu-moe 32` | 6,668 MiB | +3,456 MiB |
 
 3. **Match CPU threads to your CPU.** The reference runs used six threads on a six-core CPU. The launcher passes `--threads N` to both `-t` and `-tb`. On another CPU, start with its physical core count and compare the results with `bench`.
-4. **Keep agent turns scoped and cache-friendly.** In OpenCode and Orca, keep prompts focused on specific files and preserve the session prefix so `llama-server` reuses KV cache across follow-up turns.
+4. **Keep agent turns scoped and cache-friendly.** Keep prompts focused on specific files and preserve the session prefix so `llama-server` reuses KV cache across follow-up turns.
 5. **Watch host memory paging under WSL2.** If warm requests show sustained swap activity in `vmstat 1`, allocate more RAM to WSL2 so mapped MoE weights stay resident in host memory.

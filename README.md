@@ -1,6 +1,6 @@
 # qwen4-local
 
-Serve and measure **Qwen4-35B-A3B Q4_K_M** with `llama.cpp` on an 8 GiB consumer NVIDIA GPU. The server exposes an OpenAI-compatible API that the [Agent Rangers](https://github.com/Scanf-s/agent-rangers) local squad (`yellow-coder`, `silver-scout`) uses.
+Serve and measure **Qwen4-35B-A3B Q4_K_M** with `llama.cpp` on an 8 GiB consumer NVIDIA GPU. The server exposes an OpenAI-compatible API with tool calling, so local coding agents and other OpenAI clients can use it.
 
 [Quick start](#quick-start) | [Performance and VRAM tuning](#performance-and-vram-tuning) | [Reference machine](#reference-machine) | [Repository layout](#repository-layout)
 
@@ -110,7 +110,7 @@ The [launcher](qwen4/server.py) starts `llama-server` with these defaults. For f
 
 | Area | Default flags | Purpose |
 | --- | --- | --- |
-| **Tool calling** | `--jinja` | Enable Qwen4's native Jinja chat and tool-calling templates required by OpenCode and Orca. |
+| **Tool calling** | `--jinja` | Enable Qwen4's native Jinja chat and tool-calling templates, which OpenAI tool calls require. |
 | **Context and slots** | `-c 16384 -np 1` | One chat slot with 16,384 tokens shared by history, tool schemas, input, and output. |
 | **CPU/GPU placement** | `--cpu-moe -ngl auto` | Keep MoE experts in host memory and let `llama.cpp` place other layers on the GPU. |
 | **Model loading** | `--load-mode mmap --lazy-mode on` | Memory-map the GGUF shards and read rows of the large per-layer embedding table on demand. |
@@ -118,7 +118,7 @@ The [launcher](qwen4/server.py) starts `llama-server` with these defaults. For f
 | **Prompt batching** | `-b 256 -ub 128 -fa auto` | Use batches up to 256 tokens, microbatches up to 128, and automatic Flash Attention selection. |
 | **Reasoning** | `--reasoning off` | Keep routine agent tool calls and edits fast instead of spending tokens on long chain-of-thought. |
 
-If you change the port, model ID, or context size, update the `local-llama` provider in the Agent Rangers `opencode.json` files to match.
+If you change the port, model ID, or context size, update your client settings to match: the base URL (`http://127.0.0.1:<port>/v1`), the model ID, and the context limit.
 
 ## Reference machine
 
