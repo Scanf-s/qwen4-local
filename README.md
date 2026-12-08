@@ -116,7 +116,7 @@ The [launcher](qwen4/server.py) starts `llama-server` with these defaults. For f
 | **Model loading** | `--load-mode mmap --lazy-mode on` | Memory-map the GGUF shards and read rows of the large per-layer embedding table on demand. |
 | **CPU threads** | `-t 6 -tb 6` | Use six CPU threads for generation and prompt processing. Change both values with `--threads N`. |
 | **Prompt batching** | `-b 256 -ub 128 -fa auto` | Use batches up to 256 tokens, microbatches up to 128, and automatic Flash Attention selection. |
-| **Reasoning** | `--reasoning off` | Keep routine agent tool calls and edits fast instead of spending tokens on long chain-of-thought. |
+| **Reasoning** | `--reasoning on --reasoning-effort high` | Enable thinking at high effort for better answers. A request can still override the effort with `reasoning_effort` or `chat_template_kwargs`. The model template accepts `xhigh`, `high`, `low`, and `off`. |
 
 If you change the port, model ID, or context size, update your client settings to match: the base URL (`http://127.0.0.1:<port>/v1`), the model ID, and the context limit.
 

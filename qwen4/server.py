@@ -121,7 +121,8 @@ def launch(root: Path, context: int, port: int, gpu_layers: str, model: str, *,
             '--jinja', '--load-mode', 'mmap', '--lazy-mode', 'on', *experts, '-ngl', gpu_layers,
             '-c', str(context), '-np', '1', '-b', str(batch_size), '-ub', str(microbatch_size),
             '-t', str(threads), '-tb', str(threads),
-            '-fa', 'auto', '--reasoning', 'off', '--host', '127.0.0.1', '--port', str(port),
+            '-fa', 'auto', '--reasoning', 'on', '--reasoning-effort', 'high',
+            '--host', '127.0.0.1', '--port', str(port),
             '--alias', model]
     if mtp:
         args.extend(['--spec-type', 'draft-mtp', '--spec-draft-n-max', '3',

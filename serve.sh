@@ -10,4 +10,4 @@ exec "$runtime/llama-server" \
   -m "$base_dir/models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf" \
   --load-mode mmap --lazy-mode on --cpu-moe -ngl auto \
   -c "${QWEN4_CONTEXT:-16384}" -np 1 -b 256 -ub 128 -t 6 -tb 6 -fa auto \
-  --reasoning off --alias qwen4 --host 127.0.0.1 --port 8080 "$@"
+  --reasoning on --reasoning-effort high --alias qwen4 --host 127.0.0.1 --port 8080 "$@"
