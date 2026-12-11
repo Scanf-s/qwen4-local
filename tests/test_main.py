@@ -25,6 +25,22 @@ class MainTests(unittest.TestCase):
                           '--microbatch-size', '256', '--mtp')
         self.assertEqual(launch.call_args.kwargs, {
             'cpu_expert_layers': 36, 'batch_size': 512, 'microbatch_size': 256, 'threads': 12, 'mtp': True,
+            'mtp_draft_tokens': 3, 'load_mode': 'mmap', 'lazy_mode': None, 'kv_cache_type': None,
+            'reasoning': 'on', 'reasoning_effort': None,
+        })
+
+    def test_serve_forwards_native_linux_tuning_options(self) -> None:
+        with patch('qwen4.__main__.launch') as launch:
+            self.run_main(
+                'serve', '--threads', '8', '--cpu-expert-layers', '34', '--batch-size', '1024',
+                '--microbatch-size', '512', '--mtp', '--mtp-draft-tokens', '2',
+                '--load-mode', 'none', '--lazy-mode', 'off', '--kv-cache-type', 'q8_0',
+                '--reasoning', 'off', '--reasoning-effort', 'off',
+            )
+        self.assertEqual(launch.call_args.kwargs, {
+            'cpu_expert_layers': 34, 'batch_size': 1024, 'microbatch_size': 512, 'threads': 8, 'mtp': True,
+            'mtp_draft_tokens': 2, 'load_mode': 'none', 'lazy_mode': 'off', 'kv_cache_type': 'q8_0',
+            'reasoning': 'off', 'reasoning_effort': 'off',
         })
 
     def test_setup_forwards_verify(self) -> None:

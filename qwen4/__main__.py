@@ -6,7 +6,15 @@ import subprocess
 from .assets import setup
 from .bench import format_report, run_benchmark
 from .context_check import context_check
-from .server import LocalServer, launch
+from .server import (
+    KV_CACHE_TYPES,
+    LAZY_MODES,
+    LOAD_MODES,
+    REASONING_EFFORTS,
+    REASONING_MODES,
+    LocalServer,
+    launch,
+)
 
 
 DEFAULT_ASSETS = Path(__file__).resolve().parent.parent
@@ -35,6 +43,18 @@ def main() -> None:
     serve.add_argument('--threads', type=int, default=6,
                        help='CPU threads for generation and prompt processing (default: 6)')
     serve.add_argument('--mtp', action='store_true', help='Enable Qwen4 multi-token prediction')
+    serve.add_argument('--mtp-draft-tokens', type=int, default=3,
+                       help='Max speculative tokens drafted per step with --mtp (default: 3)')
+    serve.add_argument('--load-mode', choices=LOAD_MODES, default='mmap',
+                       help='Model loading mode (default: mmap, use none with ample RAM for CPU weight repacking)')
+    serve.add_argument('--lazy-mode', choices=LAZY_MODES, default=None,
+                       help='On-demand reading of large embedding tensors (default: off with --load-mode none, otherwise on)')
+    serve.add_argument('--kv-cache-type', choices=KV_CACHE_TYPES, default=None,
+                       help='Quantization type for both K and V caches (default: llama-server f16)')
+    serve.add_argument('--reasoning', choices=REASONING_MODES, default='on',
+                       help='Enable or disable thinking mode (default: on)')
+    serve.add_argument('--reasoning-effort', choices=REASONING_EFFORTS, default=None,
+                       help='Thinking effort level (default: off when --reasoning off, otherwise high)')
 
     check = commands.add_parser('context-check', help='Run a four-turn recall check')
     bench = commands.add_parser('bench', help='Measure tok/s, TTFT, VRAM, and tool calling')
@@ -57,7 +77,10 @@ def main() -> None:
         elif args.command == 'serve':
             launch(args.assets.resolve(), args.context, args.port, args.gpu_layers, args.model,
                    cpu_expert_layers=args.cpu_expert_layers, batch_size=args.batch_size,
-                   microbatch_size=args.microbatch_size, threads=args.threads, mtp=args.mtp)
+                   microbatch_size=args.microbatch_size, threads=args.threads, mtp=args.mtp,
+                   mtp_draft_tokens=args.mtp_draft_tokens, load_mode=args.load_mode,
+                   lazy_mode=args.lazy_mode, kv_cache_type=args.kv_cache_type,
+                   reasoning=args.reasoning, reasoning_effort=args.reasoning_effort)
         elif args.command == 'bench':
             report = run_benchmark(
                 LocalServer(args.port, args.model),

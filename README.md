@@ -9,7 +9,7 @@ The server exposes an OpenAI-compatible API with native tool calling, so local c
 ## Abstract
 
 1. **Built a reproducible local stack (`qwen4` CLI):** Wrapped pinned `llama.cpp` `b13024` (CUDA 12.8) and `Qwen4-35B-A3B` (`Q4_K_M`, revision `d41263c`) with resumable downloads, SHA-256 verification, and a 16,384-token OpenAI-compatible server with `--jinja` tool calling.
-2. **Tuned latency and VRAM for an 8 GiB GPU:** Tested three changes on an RTX 3060 Ti under WSL2. First, I moved the last few MoE expert layers from CPU to GPU. Next, I doubled the prompt batch and microbatch sizes. Finally, I enabled the optional `Q4_0` multi-token prediction (MTP) draft model.
+2. **Tuned latency and VRAM for an 8 GiB GPU:** Tested expert placement, prompt batching, and the optional `Q4_0` multi-token prediction (MTP) draft model on an RTX 3060 Ti under WSL2, then re-ran and extended the sweep on native Ubuntu on the same hardware (46 GiB visible RAM) with CPU weight repacking (`--load-mode none`), 2-token MTP drafting, and 64K `q8_0` KV context.
 3. **Added built-in checks (`bench` and `context-check`):** Built commands to measure time to first token (TTFT), prefill and decode speed, GPU VRAM usage via `nvidia-smi`, OpenAI tool-call formatting, and multi-turn recall past 4,096 tokens.
 4. **Tested real coding tasks:** Evaluated Qwen4-35B-A3B on six C++ development tasks in an isolated copy of a local repository, checking every patch with the compiler and CTest.
 
@@ -41,8 +41,25 @@ What each step contributed:
 
 - All rows ran on the [reference machine](#reference-machine) with `--gpu-layers all`, a 16,384-token context, six CPU threads, reasoning off, and prompt caching off. Each row used one fixed C++ patch prompt (1,482 input tokens, 240 output tokens), one warm-up request, and the median of three timed requests.
 - The first three rows used default `llama.cpp` cache settings. The last two rows came from a follow-up series that set `LLAMA_ARG_CACHE_RAM=512` and `LLAMA_ARG_CTX_CHECKPOINTS=2`, where the 34-layer, `256 / 128` baseline took 19.16 s (making the combined batch and MTP profile 31% faster within that series).
-- The patch prompt came from a Streambrew coding test that is no longer part of this repository. `python3 -m qwen4 bench` uses a shorter built-in prompt (519 input tokens on this model), so its absolute numbers differ. On the fastest profile, `python3 -m qwen4 bench --max-tokens 128` reached **3.01 s** TTFT, **172.48 tok/s** prefill, **31.62 tok/s** decode, **7.06 s** total, **760 MiB** min free VRAM, and passed the `read_file` tool-call check.
+- The patch prompt came from a Streambrew coding test that is no longer part of this repository. `python3 -m qwen4 bench` uses a shorter built-in prompt (519 input tokens on this model), so its absolute numbers differ. On the fastest profile under WSL2, `python3 -m qwen4 bench --max-tokens 128` reached **3.01 s** TTFT, **172.48 tok/s** prefill, **31.62 tok/s** decode, **7.06 s** total, **760 MiB** min free VRAM, and passed the `read_file` tool-call check.
 - See [docs/results.md](docs/results.md) for the full measurements and tuning notes.
+
+#### Native Ubuntu Linux results (same hardware)
+
+Running on native Ubuntu on the same RTX 3060 Ti and Ryzen 5 5600X exposes all 46 GiB of host RAM (vs ~23 GiB in WSL2) and leaves ~8.0 GiB of VRAM free before loading. On `python3 -m qwen4 bench --max-tokens 128`, combining native execution with `--load-mode none` (enabling `llama.cpp` CPU weight repacking), `1024 / 512` batching, `8` threads, `34` CPU expert layers, and `--mtp-draft-tokens 2` cut total latency by **53%** compared to WSL2 (from **7.06 s** to **3.34 s**):
+
+| Profile (`qwen4 bench --max-tokens 128`) | TTFT | Prefill | Decode | Total | Min free VRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **WSL2 Fastest** (`36` CPU, `512/256`, MTP `n=3`, `mmap`) | 3.01 s | 172.48 tok/s | 31.62 tok/s | 7.06 s | 760 MiB |
+| **Native Ubuntu, identical flags** | 2.36 s | 219.31 tok/s | 44.43 tok/s | 5.24 s | 1,705 MiB |
+| **Native 16K Fastest** (`34` CPU, `1024/512`, `8` thr, MTP `n=2`, `--load-mode none`) | **1.09 s** | **476.98 tok/s** | **56.86 tok/s** | **3.34 s** | **714 MiB** |
+| **Native 64K Long-Context** (`36` CPU, `1024/512`, MTP `n=2`, `--load-mode none`, `q8_0` KV) | 1.14 s | 452.80 tok/s | 50.41 tok/s | 3.68 s | 858 MiB |
+
+What drove the native Linux gains:
+
+- **CPU weight repacking (`--load-mode none`):** `mmap` prevents `llama.cpp` from repacking CPU-offloaded MoE tensors. With 46 GiB RAM available, `--load-mode none` (which defaults `--lazy-mode` to `off`) lifted prefill from `320 tok/s` to `477 tok/s` (+49%) at ~27 GiB RSS with zero major page faults during steady-state runs.
+- **2-token MTP drafting (`--mtp-draft-tokens 2`):** Lowering the draft limit from `3` to `2` lifted acceptance from `51%` to `70%` and raised decode speed from `48.58 tok/s` to `56.86 tok/s`.
+- **`q8_0` KV cache for 32K to 64K context:** At 16K, `f16` KV keeps higher MTP acceptance (`70%` vs `60%`). At 64K, `--kv-cache-type q8_0` fits cleanly on 8 GiB VRAM alongside MTP and passed both tool calling and the 4-turn `context-check` recall test (at 35 CPU layers, `430 MiB` free VRAM).
 
 ### 2. Long-context recall and prompt caching
 
@@ -136,11 +153,25 @@ LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
   python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 34 \
   --batch-size 512 --microbatch-size 256
 
-# Fastest
+# Fastest (WSL2 / low-RAM hosts)
 LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
   python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 36 \
   --batch-size 512 --microbatch-size 256 --mtp
+
+# Native Linux Fastest 16K (hosts with 32+ GiB RAM, 714 MiB free VRAM)
+LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
+  python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 34 \
+  --batch-size 1024 --microbatch-size 512 --threads 8 \
+  --load-mode none --mtp --mtp-draft-tokens 2
+
+# Native Linux 64K Long-Context (hosts with 32+ GiB RAM, 858 MiB free VRAM)
+LLAMA_ARG_CACHE_RAM=512 LLAMA_ARG_CTX_CHECKPOINTS=2 \
+  python3 -m qwen4 serve --gpu-layers all --cpu-expert-layers 36 \
+  --context 65536 --batch-size 1024 --microbatch-size 512 --threads 8 \
+  --load-mode none --kv-cache-type q8_0 --mtp --mtp-draft-tokens 2
 ```
+
+Add `--reasoning off` to any profile for faster routine coding turns and `python3 -m qwen4 context-check` runs (the launcher sets `--reasoning-effort off` automatically to match Qwen4's chat template).
 
 Notes for tuning on your own hardware:
 
@@ -158,10 +189,12 @@ The [launcher](qwen4/server.py) starts `llama-server` with these defaults. For f
 | **Tool calling** | `--jinja` | Enable Qwen4's native Jinja chat and tool-calling templates, which OpenAI tool calls require. |
 | **Context and slots** | `-c 16384 -np 1` | One chat slot with 16,384 tokens shared by history, tool schemas, input, and output. |
 | **CPU/GPU placement** | `--cpu-moe -ngl auto` | Keep MoE experts in host memory and let `llama.cpp` place other layers on the GPU. |
-| **Model loading** | `--load-mode mmap --lazy-mode on` | Memory-map the GGUF shards and read rows of the large per-layer embedding table on demand. |
+| **Model loading** | `--load-mode mmap --lazy-mode on` | Memory-map the GGUF shards and read rows of the large per-layer embedding table on demand. Pass `--load-mode none` on hosts with 32+ GiB RAM to enable CPU weight repacking (defaults `--lazy-mode` to `off`). |
 | **CPU threads** | `-t 6 -tb 6` | Use six CPU threads for generation and prompt processing. Change both values with `--threads N`. |
 | **Prompt batching** | `-b 256 -ub 128 -fa auto` | Use batches up to 256 tokens, microbatches up to 128, and automatic Flash Attention selection. |
-| **Reasoning** | `--reasoning on --reasoning-effort high` | Enable thinking at high effort for better answers. A request can still override the effort with `reasoning_effort` or `chat_template_kwargs` (`xhigh`, `high`, `low`, or `off`). |
+| **KV cache type** | `f16` (server default) | Keep full `f16` KV precision by default. Pass `--kv-cache-type q8_0` (sets `-ctk` and `-ctv`) to save VRAM at 32K to 64K contexts. |
+| **MTP drafting** | Off (`--spec-draft-n-max 3` with `--mtp`) | Enable the optional `Q4_0` draft model with `--mtp`, and tune draft length with `--mtp-draft-tokens N` (`2` is fastest on native Linux). |
+| **Reasoning** | `--reasoning on --reasoning-effort high` | Enable thinking at high effort by default. Override with `--reasoning off` (which sets effort to `off` automatically) or `--reasoning-effort`, or per request with `reasoning_effort` or `chat_template_kwargs`. |
 
 ## Reference machine
 
@@ -169,8 +202,8 @@ The [launcher](qwen4/server.py) starts `llama-server` with these defaults. For f
 | --- | --- |
 | **GPU** | NVIDIA GeForce RTX 3060 Ti, 8 GiB VRAM |
 | **CPU** | AMD Ryzen 5 5600X, 6 cores and 12 threads |
-| **RAM** | 48 GB on the Windows host, about 23 GiB visible to WSL2 |
-| **OS** | Ubuntu 24.04.5 LTS on WSL2, x86-64 |
+| **RAM** | 48 GB physical (about 23 GiB visible in WSL2, 46 GiB visible on native Ubuntu) |
+| **OS** | Ubuntu 24.04.5 LTS on WSL2 (earlier series) and native Ubuntu 24.04 with NVIDIA driver `595.112.07` / CUDA 13.2 (native series) |
 | **Runtime** | `llama.cpp` `b13024`, Ubuntu x64 CUDA 12.8 build |
 | **Model** | `ggml-org` Qwen4-35B-A3B `Q4_K_M`, GGUF revision `d41263c` (~32.9 GB across three shards, plus optional 1.09 GB `Q4_0` MTP draft) |
 

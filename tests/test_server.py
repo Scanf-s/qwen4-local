@@ -36,8 +36,12 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(executable, self.executable)
         self.assertEqual(option(args, '-m'), str(self.root / 'models' / MODEL_FILE))
         self.assertIn('--jinja', args)
+        self.assertEqual(option(args, '--load-mode'), 'mmap')
+        self.assertEqual(option(args, '--lazy-mode'), 'on')
         self.assertIn('--cpu-moe', args)
         self.assertNotIn('--n-cpu-moe', args)
+        self.assertNotIn('-ctk', args)
+        self.assertNotIn('-ctv', args)
         self.assertEqual(option(args, '-ngl'), 'auto')
         self.assertEqual(option(args, '-c'), '16384')
         self.assertEqual(option(args, '-np'), '1')
@@ -68,12 +72,34 @@ class LaunchTests(unittest.TestCase):
     def test_mtp_adds_draft_model_flags(self) -> None:
         draft = self.root / MTP_DRAFT.path
         draft.touch()
-        _, args, _ = self.launch(mtp=True)
+        _, args, _ = self.launch(mtp=True, mtp_draft_tokens=2)
         self.assertEqual(option(args, '--spec-type'), 'draft-mtp')
-        self.assertEqual(option(args, '--spec-draft-n-max'), '3')
+        self.assertEqual(option(args, '--spec-draft-n-max'), '2')
         self.assertEqual(option(args, '--spec-draft-model'), str(draft))
         self.assertEqual(option(args, '--spec-draft-ngl'), 'all')
         self.assertEqual(option(args, '--spec-draft-n-ubatch'), '128')
+
+    def test_load_mode_none_defaults_lazy_mode_to_off(self) -> None:
+        _, args, _ = self.launch(load_mode='none')
+        self.assertEqual(option(args, '--load-mode'), 'none')
+        self.assertEqual(option(args, '--lazy-mode'), 'off')
+
+    def test_explicit_lazy_mode_and_kv_cache_type_are_forwarded(self) -> None:
+        _, args, _ = self.launch(load_mode='none', lazy_mode='auto', kv_cache_type='q8_0')
+        self.assertEqual(option(args, '--load-mode'), 'none')
+        self.assertEqual(option(args, '--lazy-mode'), 'auto')
+        self.assertEqual(option(args, '-ctk'), 'q8_0')
+        self.assertEqual(option(args, '-ctv'), 'q8_0')
+
+    def test_reasoning_off_defaults_effort_to_off(self) -> None:
+        _, args, _ = self.launch(reasoning='off')
+        self.assertEqual(option(args, '--reasoning'), 'off')
+        self.assertEqual(option(args, '--reasoning-effort'), 'off')
+
+    def test_reasoning_effort_override_is_forwarded(self) -> None:
+        _, args, _ = self.launch(reasoning='on', reasoning_effort='low')
+        self.assertEqual(option(args, '--reasoning'), 'on')
+        self.assertEqual(option(args, '--reasoning-effort'), 'low')
 
     def test_missing_draft_model_suggests_mtp_setup(self) -> None:
         with patch('qwen4.server.os.execve') as execve:
@@ -95,6 +121,13 @@ class LaunchTests(unittest.TestCase):
             ({'batch_size': 0}, '--batch-size and --microbatch-size must be positive'),
             ({'microbatch_size': 0}, '--batch-size and --microbatch-size must be positive'),
             ({'cpu_expert_layers': -1}, '--cpu-expert-layers must be nonnegative'),
+            ({'mtp_draft_tokens': 0}, '--mtp-draft-tokens must be positive'),
+            ({'load_mode': 'invalid'}, '--load-mode must be one of'),
+            ({'lazy_mode': 'invalid'}, '--lazy-mode must be one of'),
+            ({'kv_cache_type': 'int8'}, '--kv-cache-type must be one of'),
+            ({'reasoning': 'maybe'}, '--reasoning must be one of'),
+            ({'reasoning_effort': 'max'}, '--reasoning-effort must be one of'),
+            ({'reasoning': 'off', 'reasoning_effort': 'high'}, '--reasoning off requires --reasoning-effort off'),
         ]
         for options, message in cases:
             with self.subTest(options=options):
