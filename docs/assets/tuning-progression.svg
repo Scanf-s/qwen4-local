@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 412" width="880" height="412" role="img" aria-labelledby="prog-title prog-desc">
-  <title id="prog-title">Step-by-step latency and decode speed gains</title>
-  <desc id="prog-desc">Comparison of five tuning steps on RTX 3060 Ti 8 GiB VRAM for a fixed 1,482-input and 240-output token prompt. Total median latency drops from 21.42 s baseline to 13.28 s (-38.0%) with GPU expert placement, 512/256 prompt batching, and MTP. Decode speed rises from 26.42 tok/s to 37.37 tok/s (+41%).</desc>
+  <title id="prog-title">Step-by-step latency and decode speed gains on native Ubuntu</title>
+  <desc id="prog-desc">Comparison of five tuning steps on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) using qwen4 bench --max-tokens 128 (518 input and 128 output tokens, 16K context). Total median latency drops from 6.89 s baseline to 3.34 s (-51.5%) with GPU expert placement, 1024/512 batching, 2-token MTP drafting, and --load-mode none CPU weight repacking. Decode speed rises from 38.72 tok/s to 56.86 tok/s (+47%).</desc>
 
   <defs>
     <style>
@@ -27,16 +27,16 @@
   <rect x="0.5" y="0.5" width="879" height="411" rx="12" fill="#ffffff" stroke="#d0d7de" />
 
   <!-- Header -->
-  <text x="24" y="32" class="font title">Step-by-step latency and decode speed gains</text>
-  <text x="24" y="51" class="font subtitle">RTX 3060 Ti (8 GiB VRAM), fixed 1,482-input / 240-output coding prompt, 16K context (median of 3 runs)</text>
+  <text x="24" y="32" class="font title">Step-by-step latency and decode speed gains on native Ubuntu</text>
+  <text x="24" y="51" class="font subtitle">RTX 3060 Ti (8 GiB VRAM), qwen4 bench --max-tokens 128 (518 input / 128 output, 16K context, median of 3 runs)</text>
   <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1" />
 
   <!-- Column headings -->
   <text x="24" y="88" class="font col-head">Tuning step</text>
-  <text x="24" y="102" class="font col-sub">CPU experts, batch, MTP</text>
+  <text x="24" y="102" class="font col-sub">CPU experts, batch, MTP, load mode</text>
 
-  <text x="228" y="88" class="font col-head">Median response time</text>
-  <text x="228" y="102" class="font col-sub">Lower is faster (first token + decode)</text>
+  <text x="236" y="88" class="font col-head">Median response time</text>
+  <text x="236" y="102" class="font col-sub">Lower is faster (first token + decode)</text>
 
   <text x="580" y="88" class="font col-head">Decode speed</text>
   <text x="580" y="102" class="font col-sub">Higher is faster (tokens/sec)</text>
@@ -44,23 +44,21 @@
   <!-- Highlight band for fastest row -->
   <rect x="16" y="294" width="848" height="46" rx="6" fill="#f5f3ff" />
 
-  <!-- Latency gridlines (x=228 to x=468 => 240px for 25s => 9.6 px/s) -->
-  <line x1="228" y1="112" x2="228" y2="340" class="axis-line" />
-  <line x1="276" y1="112" x2="276" y2="340" class="grid" stroke-dasharray="2,2" />
-  <line x1="324" y1="112" x2="324" y2="340" class="grid" stroke-dasharray="2,2" />
-  <line x1="372" y1="112" x2="372" y2="340" class="grid" stroke-dasharray="2,2" />
-  <line x1="420" y1="112" x2="420" y2="340" class="grid" stroke-dasharray="2,2" />
-  <line x1="468" y1="112" x2="468" y2="340" class="grid" stroke-dasharray="2,2" />
+  <!-- Latency gridlines (x=236 to x=476 => 240px for 8s => 30 px/s) -->
+  <line x1="236" y1="112" x2="236" y2="340" class="axis-line" />
+  <line x1="296" y1="112" x2="296" y2="340" class="grid" stroke-dasharray="2,2" />
+  <line x1="356" y1="112" x2="356" y2="340" class="grid" stroke-dasharray="2,2" />
+  <line x1="416" y1="112" x2="416" y2="340" class="grid" stroke-dasharray="2,2" />
+  <line x1="476" y1="112" x2="476" y2="340" class="grid" stroke-dasharray="2,2" />
 
   <!-- Latency axis labels -->
-  <text x="228" y="354" text-anchor="middle" class="font axis">0 s</text>
-  <text x="276" y="354" text-anchor="middle" class="font axis">5 s</text>
-  <text x="324" y="354" text-anchor="middle" class="font axis">10 s</text>
-  <text x="372" y="354" text-anchor="middle" class="font axis">15 s</text>
-  <text x="420" y="354" text-anchor="middle" class="font axis">20 s</text>
-  <text x="468" y="354" text-anchor="middle" class="font axis">25 s</text>
+  <text x="236" y="354" text-anchor="middle" class="font axis">0 s</text>
+  <text x="296" y="354" text-anchor="middle" class="font axis">2 s</text>
+  <text x="356" y="354" text-anchor="middle" class="font axis">4 s</text>
+  <text x="416" y="354" text-anchor="middle" class="font axis">6 s</text>
+  <text x="476" y="354" text-anchor="middle" class="font axis">8 s</text>
 
-  <!-- Decode speed gridlines (x=580 to x=736 => 156px for 40 tok/s => 3.9 px/(tok/s)) -->
+  <!-- Decode speed gridlines (x=580 to x=736 => 156px for 60 tok/s => 2.6 px/(tok/s)) -->
   <line x1="580" y1="112" x2="580" y2="340" class="axis-line" />
   <line x1="619" y1="112" x2="619" y2="340" class="grid" stroke-dasharray="2,2" />
   <line x1="658" y1="112" x2="658" y2="340" class="grid" stroke-dasharray="2,2" />
@@ -69,70 +67,70 @@
 
   <!-- Decode axis labels -->
   <text x="580" y="354" text-anchor="middle" class="font axis">0</text>
-  <text x="619" y="354" text-anchor="middle" class="font axis">10</text>
-  <text x="658" y="354" text-anchor="middle" class="font axis">20</text>
-  <text x="697" y="354" text-anchor="middle" class="font axis">30</text>
-  <text x="736" y="354" text-anchor="middle" class="font axis">40 tok/s</text>
+  <text x="619" y="354" text-anchor="middle" class="font axis">15</text>
+  <text x="658" y="354" text-anchor="middle" class="font axis">30</text>
+  <text x="697" y="354" text-anchor="middle" class="font axis">45</text>
+  <text x="736" y="354" text-anchor="middle" class="font axis">60 tok/s</text>
 
   <!-- Row 1: Baseline (y center 136) -->
   <text x="24" y="133" class="font row-label">1. Baseline</text>
-  <text x="24" y="148" class="font row-flag">All CPU, 256/128, MTP off</text>
-  <!-- TTFT 12.37s (118.8px) + Decode 9.05s (86.9px) = 205.6px -->
-  <rect x="228" y="124" width="118.8" height="22" rx="3" fill="#2563eb" />
-  <rect x="346.8" y="124" width="86.9" height="22" rx="3" fill="#93c5fd" />
-  <rect x="344.8" y="124" width="4" height="22" fill="#2563eb" />
-  <text x="441" y="139" class="font val">21.42 s <tspan dx="4" class="delta-muted">baseline</tspan></text>
-  <!-- Decode 26.42 * 3.9 = 103.0px -->
-  <rect x="580" y="124" width="103.0" height="22" rx="3" fill="#0ea5e9" />
-  <text x="691" y="139" class="font val">26.4 tok/s</text>
+  <text x="24" y="148" class="font row-flag">All CPU, 256/128, mmap, MTP off</text>
+  <!-- TTFT 3.59s (107.7px) + Decode 3.30s (99.0px) = 206.7px -->
+  <rect x="236" y="124" width="107.7" height="22" rx="3" fill="#2563eb" />
+  <rect x="343.7" y="124" width="99.0" height="22" rx="3" fill="#93c5fd" />
+  <rect x="341.7" y="124" width="4" height="22" fill="#2563eb" />
+  <text x="450" y="139" class="font val">6.89 s <tspan dx="4" class="delta-muted">baseline</tspan></text>
+  <!-- Decode 38.72 * 2.6 = 100.7px -->
+  <rect x="580" y="124" width="100.7" height="22" rx="3" fill="#0ea5e9" />
+  <text x="688" y="139" class="font val">38.7 tok/s</text>
 
-  <!-- Row 2: Shared GPU (y center 181) -->
-  <text x="24" y="178" class="font row-label">2. Shared GPU</text>
-  <text x="24" y="193" class="font row-flag">36 CPU, 256/128, MTP off</text>
-  <!-- TTFT 11.33s (108.8px) + Decode 8.48s (81.4px) = 190.2px -->
-  <rect x="228" y="169" width="108.8" height="22" rx="3" fill="#2563eb" />
-  <rect x="336.8" y="169" width="81.4" height="22" rx="3" fill="#93c5fd" />
-  <rect x="334.8" y="169" width="4" height="22" fill="#2563eb" />
-  <text x="426" y="184" class="font val">19.81 s <tspan dx="4" class="delta">-7.5%</tspan></text>
-  <!-- Decode 28.18 * 3.9 = 109.9px -->
-  <rect x="580" y="169" width="109.9" height="22" rx="3" fill="#0ea5e9" />
-  <text x="698" y="184" class="font val">28.2 tok/s</text>
+  <!-- Row 2: GPU experts + 512/256 (y center 181) -->
+  <text x="24" y="178" class="font row-label">2. GPU experts + batch</text>
+  <text x="24" y="193" class="font row-flag">34 CPU, 512/256, mmap, MTP off</text>
+  <!-- TTFT 2.23s (66.9px) + Decode 2.99s (89.7px) = 156.6px -->
+  <rect x="236" y="169" width="66.9" height="22" rx="3" fill="#2563eb" />
+  <rect x="302.9" y="169" width="89.7" height="22" rx="3" fill="#93c5fd" />
+  <rect x="300.9" y="169" width="4" height="22" fill="#2563eb" />
+  <text x="400" y="184" class="font val">5.22 s <tspan dx="4" class="delta">-24.2%</tspan></text>
+  <!-- Decode 42.74 * 2.6 = 111.1px -->
+  <rect x="580" y="169" width="111.1" height="22" rx="3" fill="#0ea5e9" />
+  <text x="699" y="184" class="font val">42.7 tok/s</text>
 
-  <!-- Row 3: More GPU experts (y center 226) -->
-  <text x="24" y="223" class="font row-label">3. More GPU experts</text>
-  <text x="24" y="238" class="font row-flag">34 CPU, 256/128, MTP off</text>
-  <!-- TTFT 10.61s (101.9px) + Decode 8.02s (77.0px) = 178.8px -->
-  <rect x="228" y="214" width="101.9" height="22" rx="3" fill="#2563eb" />
-  <rect x="329.9" y="214" width="77.0" height="22" rx="3" fill="#93c5fd" />
-  <rect x="327.9" y="214" width="4" height="22" fill="#2563eb" />
-  <text x="415" y="229" class="font val">18.63 s <tspan dx="4" class="delta">-13.0%</tspan></text>
-  <!-- Decode 29.90 * 3.9 = 116.6px -->
-  <rect x="580" y="214" width="116.6" height="22" rx="3" fill="#0ea5e9" />
-  <text x="705" y="229" class="font val">29.9 tok/s</text>
+  <!-- Row 3: 1024/512 + MTP n=3 (y center 226) -->
+  <text x="24" y="223" class="font row-label">3. 1024/512 + MTP (n=3)</text>
+  <text x="24" y="238" class="font row-flag">34 CPU, 1024/512, mmap, MTP n=3</text>
+  <!-- TTFT 1.62s (48.6px) + Decode 2.64s (79.2px) = 127.8px -->
+  <rect x="236" y="214" width="48.6" height="22" rx="3" fill="#1d4ed8" />
+  <rect x="284.6" y="214" width="79.2" height="22" rx="3" fill="#a78bfa" />
+  <rect x="282.6" y="214" width="4" height="22" fill="#1d4ed8" />
+  <text x="371" y="229" class="font val">4.26 s <tspan dx="4" class="delta">-38.2%</tspan></text>
+  <!-- Decode 48.58 * 2.6 = 126.3px -->
+  <rect x="580" y="214" width="126.3" height="22" rx="3" fill="#8b5cf6" />
+  <text x="714" y="229" class="font val">48.6 tok/s</text>
 
-  <!-- Row 4: Larger batching (y center 271) -->
-  <text x="24" y="268" class="font row-label">4. Larger batching*</text>
-  <text x="24" y="283" class="font row-flag">34 CPU, 512/256, MTP off</text>
-  <!-- TTFT 6.80s (65.3px) + Decode 7.78s (74.7px) = 140.0px -->
-  <rect x="228" y="259" width="65.3" height="22" rx="3" fill="#1d4ed8" />
-  <rect x="293.3" y="259" width="74.7" height="22" rx="3" fill="#93c5fd" />
-  <rect x="291.3" y="259" width="4" height="22" fill="#1d4ed8" />
-  <text x="376" y="274" class="font val">14.58 s <tspan dx="4" class="delta">-31.9%</tspan></text>
-  <!-- Decode 30.16 * 3.9 = 117.6px -->
-  <rect x="580" y="259" width="117.6" height="22" rx="3" fill="#0ea5e9" />
-  <text x="706" y="274" class="font val">30.2 tok/s</text>
+  <!-- Row 4: MTP draft n=2 (y center 271) -->
+  <text x="24" y="268" class="font row-label">4. Tune MTP to n=2</text>
+  <text x="24" y="283" class="font row-flag">34 CPU, 1024/512, mmap, MTP n=2</text>
+  <!-- TTFT 1.62s (48.6px) + Decode 2.29s (68.7px) = 117.3px -->
+  <rect x="236" y="259" width="48.6" height="22" rx="3" fill="#1d4ed8" />
+  <rect x="284.6" y="259" width="68.7" height="22" rx="3" fill="#7c3aed" />
+  <rect x="282.6" y="259" width="4" height="22" fill="#1d4ed8" />
+  <text x="361" y="274" class="font val">3.91 s <tspan dx="4" class="delta">-43.3%</tspan></text>
+  <!-- Decode 55.90 * 2.6 = 145.3px -->
+  <rect x="580" y="259" width="145.3" height="22" rx="3" fill="#7c3aed" />
+  <text x="733" y="274" class="font val">55.9 tok/s</text>
 
-  <!-- Row 5: Fastest (Batch + MTP) (y center 317) -->
-  <text x="24" y="314" class="font row-label">5. Fastest (Batch + MTP)*</text>
-  <text x="24" y="329" class="font row-flag">36 CPU, 512/256, MTP on</text>
-  <!-- TTFT 6.85s (65.8px) + Decode 6.43s (61.7px) = 127.5px -->
-  <rect x="228" y="305" width="65.8" height="22" rx="3" fill="#1d4ed8" />
-  <rect x="293.8" y="305" width="61.7" height="22" rx="3" fill="#7c3aed" />
-  <rect x="291.8" y="305" width="4" height="22" fill="#1d4ed8" />
-  <text x="364" y="320" class="font val">13.28 s <tspan dx="4" class="delta">-38.0%</tspan></text>
-  <!-- Decode 37.37 * 3.9 = 145.7px -->
-  <rect x="580" y="305" width="145.7" height="22" rx="3" fill="#7c3aed" />
-  <text x="734" y="320" class="font val">37.4 tok/s <tspan dx="3" class="delta-mtp">+41%</tspan></text>
+  <!-- Row 5: Fastest (load-mode none) (y center 317) -->
+  <text x="24" y="314" class="font row-label">5. Fastest (CPU repack)</text>
+  <text x="24" y="329" class="font row-flag">34 CPU, 1024/512, 8 thr, none, n=2</text>
+  <!-- TTFT 1.09s (32.7px) + Decode 2.25s (67.5px) = 100.2px -->
+  <rect x="236" y="305" width="32.7" height="22" rx="3" fill="#0f766e" />
+  <rect x="268.7" y="305" width="67.5" height="22" rx="3" fill="#7c3aed" />
+  <rect x="266.7" y="305" width="4" height="22" fill="#0f766e" />
+  <text x="344" y="320" class="font val">3.34 s <tspan dx="4" class="delta">-51.5%</tspan></text>
+  <!-- Decode 56.86 * 2.6 = 147.8px -->
+  <rect x="580" y="305" width="147.8" height="22" rx="3" fill="#7c3aed" />
+  <text x="736" y="320" class="font val">56.9 tok/s <tspan dx="3" class="delta-mtp">+47%</tspan></text>
 
   <!-- Footer legend -->
   <line x1="24" y1="366" x2="856" y2="366" stroke="#e2e8f0" stroke-width="1" />
@@ -140,15 +138,15 @@
   <rect x="24" y="375" width="10" height="10" rx="2" fill="#2563eb" />
   <text x="39" y="384" class="font legend">Time to first token</text>
 
-  <rect x="154" y="375" width="10" height="10" rx="2" fill="#93c5fd" />
-  <text x="169" y="384" class="font legend">Decode time</text>
+  <rect x="150" y="375" width="10" height="10" rx="2" fill="#0f766e" />
+  <text x="165" y="384" class="font legend">TTFT with CPU repack</text>
 
-  <rect x="254" y="375" width="10" height="10" rx="2" fill="#0ea5e9" />
-  <text x="269" y="384" class="font legend">Decode speed</text>
+  <rect x="294" y="375" width="10" height="10" rx="2" fill="#93c5fd" />
+  <text x="309" y="384" class="font legend">Decode time</text>
 
-  <rect x="360" y="375" width="10" height="10" rx="2" fill="#7c3aed" />
-  <text x="375" y="384" class="font legend">MTP boost (68% draft accepted)</text>
+  <rect x="392" y="375" width="10" height="10" rx="2" fill="#7c3aed" />
+  <text x="407" y="384" class="font legend">MTP boost (70% accepted at n=2)</text>
 
   <text x="856" y="384" text-anchor="end" class="font legend">Source: docs/results.md</text>
-  <text x="24" y="401" class="font axis">*Rows 4 and 5 ran in a follow-up series with LLAMA_ARG_CACHE_RAM=512 and LLAMA_ARG_CTX_CHECKPOINTS=2 (min free VRAM: 628 MiB and 746 MiB).</text>
+  <text x="24" y="401" class="font axis">Compared to WSL2 Fastest on the same bench command (7.06 s total, 31.6 tok/s decode), step 5 is 2.11x faster with 714 MiB free VRAM.</text>
 </svg>

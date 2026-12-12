@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 392" width="880" height="392" role="img" aria-labelledby="arch-title arch-desc">
   <title id="arch-title">How a 32.9 GB model runs on an 8 GiB GPU</title>
-  <desc id="arch-desc">Memory layout for Qwen4-35B-A3B Q4_K_M in the Fastest profile on an RTX 3060 Ti with 8 GiB VRAM under WSL2. Host RAM holds the first 36 layers of MoE experts via mmap, lazy per-layer embeddings, and prompt cache checkpoints. GPU VRAM holds all non-expert layers, 16K KV cache, later MoE expert layers, and the 1.09 GB Q4_0 MTP draft model, leaving 746 MiB free VRAM.</desc>
+  <desc id="arch-desc">Memory layout for Qwen4-35B-A3B Q4_K_M in the Fastest 16K profile on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) and 46 GiB host RAM. Host RAM holds the first 34 layers of repacked MoE experts via --load-mode none, resident per-layer embeddings, and prompt cache checkpoints (~27.2 GiB RSS). GPU VRAM holds all non-expert layers, 16K f16 KV cache, the last 6 layers of MoE experts, 1024/512 batch buffers, and the 1.09 GB Q4_0 MTP draft model (n=2), leaving 714 MiB free VRAM.</desc>
 
   <defs>
     <style>
@@ -30,24 +30,24 @@
 
   <!-- Header -->
   <text x="24" y="32" class="font title">How a 32.9 GB model runs on an 8 GiB GPU</text>
-  <text x="24" y="51" class="font subtitle">Memory split for Qwen4-35B-A3B (Q4_K_M) in the Fastest profile on RTX 3060 Ti (WSL2)</text>
+  <text x="24" y="51" class="font subtitle">Memory split for Qwen4-35B-A3B (Q4_K_M) in the Fastest 16K profile on RTX 3060 Ti (Native Ubuntu)</text>
   <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1" />
 
   <!-- Left Panel: Host RAM -->
   <rect x="24" y="78" width="364" height="218" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-  <text x="40" y="100" class="font panel-title">Host RAM (CPU, 6 threads)</text>
-  <text x="40" y="116" class="font panel-sub">~23 GiB visible to WSL2, memory-mapped GGUF shards</text>
+  <text x="40" y="100" class="font panel-title">Host RAM (CPU, 8 threads)</text>
+  <text x="40" y="116" class="font panel-sub">46 GiB visible on native Ubuntu (~27.2 GiB RSS resident)</text>
 
   <!-- Host block 1: CPU MoE experts -->
   <rect x="40" y="128" width="332" height="62" rx="7" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
-  <text x="52" y="149" class="font block-title">First 36 layers of MoE experts</text>
-  <text x="52" y="166" class="mono block-sub">--cpu-expert-layers 36</text>
-  <text x="52" y="181" class="font block-sub">Holds most of the 32.9 GB weights in system RAM</text>
+  <text x="52" y="149" class="font block-title">First 34 layers of MoE experts (repacked)</text>
+  <text x="52" y="166" class="mono block-sub">--cpu-expert-layers 34 --load-mode none</text>
+  <text x="52" y="181" class="font block-sub">CPU weight repacking lifts prefill by +49%</text>
 
-  <!-- Host block 2: Lazy embeddings -->
+  <!-- Host block 2: Resident embeddings -->
   <rect x="40" y="198" width="332" height="42" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
-  <text x="52" y="216" class="font block-title">Per-layer embedding table (on demand)</text>
-  <text x="52" y="232" class="mono block-sub">--load-mode mmap --lazy-mode on</text>
+  <text x="52" y="216" class="font block-title">Per-layer embedding table (resident in RAM)</text>
+  <text x="52" y="232" class="mono block-sub">--lazy-mode off (default with --load-mode none)</text>
 
   <!-- Host block 3: Cache checkpoints -->
   <rect x="40" y="247" width="332" height="39" rx="7" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
@@ -66,45 +66,45 @@
   <!-- Right Panel: GPU VRAM -->
   <rect x="492" y="78" width="364" height="218" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.2" />
   <text x="508" y="100" class="font panel-title">GPU VRAM (8 GiB RTX 3060 Ti)</text>
-  <text x="508" y="116" class="font panel-sub">7,265 MiB peak used on bench, 746 MiB min free</text>
+  <text x="508" y="116" class="font panel-sub">7,127 MiB peak used on bench, 714 MiB min free</text>
 
   <!-- GPU block 1: Attention, dense, KV -->
   <rect x="508" y="128" width="332" height="44" rx="7" fill="#dbeafe" stroke="#60a5fa" stroke-width="1" />
-  <text x="520" y="147" class="font block-title">Attention, dense layers, 16K KV cache</text>
+  <text x="520" y="147" class="font block-title">Attention, dense layers, 16K f16 KV cache</text>
   <text x="520" y="163" class="font block-sub">--gpu-layers all (~3,212 MiB base estimate)</text>
 
   <!-- GPU block 2: Later MoE experts -->
   <rect x="508" y="178" width="332" height="34" rx="7" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1" />
-  <text x="520" y="193" class="font block-title">Later layers' MoE experts on GPU</text>
-  <text x="520" y="206" class="font block-sub">+1,728 MiB at 36 CPU layers (faster prefill and decode)</text>
+  <text x="520" y="193" class="font block-title">Last 6 layers' MoE experts on GPU</text>
+  <text x="520" y="206" class="font block-sub">+2,592 MiB at 34 CPU layers (~432 MiB per layer)</text>
 
   <!-- GPU block 3: MTP + batching -->
   <rect x="508" y="218" width="332" height="34" rx="7" fill="#ede9fe" stroke="#a78bfa" stroke-width="1" />
-  <text x="520" y="233" class="font block-title">MTP draft model + 512 / 256 batch buffers</text>
-  <text x="520" y="246" class="font block-sub">1.09 GB Q4_0 draft on GPU (68% draft acceptance)</text>
+  <text x="520" y="233" class="font block-title">MTP draft (n=2) + 1024 / 512 batch buffers</text>
+  <text x="520" y="246" class="font block-sub">1.09 GB Q4_0 draft on GPU (70% draft acceptance)</text>
 
   <!-- GPU block 4: Free VRAM -->
   <rect x="508" y="258" width="332" height="26" rx="7" fill="#d1fae5" stroke="#34d399" stroke-width="1" />
-  <text x="520" y="275" class="font block-title">Free headroom: 746 MiB</text>
-  <text x="828" y="275" text-anchor="end" class="font block-sub">(3,406 MiB if all CPU)</text>
+  <text x="520" y="275" class="font block-title">Free headroom: 714 MiB</text>
+  <text x="828" y="275" text-anchor="end" class="font block-sub">(4,326 MiB if all CPU)</text>
 
   <!-- Bottom strip: Serving API -->
   <rect x="24" y="310" width="832" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
   <text x="40" y="329" class="font api-title">llama-server b13024 (CUDA 12.8)</text>
-  <text x="40" y="344" class="mono api-sub">python3 -m qwen4 serve --mtp</text>
+  <text x="40" y="344" class="mono api-sub">qwen4 serve --load-mode none --mtp</text>
 
-  <line x1="264" y1="332" x2="300" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
+  <line x1="274" y1="332" x2="306" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
 
-  <text x="314" y="329" class="mono api-title">http://127.0.0.1:8080/v1</text>
-  <text x="314" y="344" class="font api-sub">Model ID: qwen4, --jinja tool calling, 16,384 context</text>
+  <text x="318" y="329" class="mono api-title">http://127.0.0.1:8080/v1</text>
+  <text x="318" y="344" class="font api-sub">Model ID: qwen4, --jinja tool calling, 16K or 64K context</text>
 
-  <line x1="604" y1="332" x2="640" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
+  <line x1="612" y1="332" x2="644" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
 
-  <text x="654" y="329" class="font api-title">Local clients</text>
-  <text x="654" y="344" class="font api-sub">Coding agents, OpenAI SDK, Web UI</text>
+  <text x="656" y="329" class="font api-title">Local clients</text>
+  <text x="656" y="344" class="font api-sub">Coding agents, OpenAI SDK, Web UI</text>
 
   <!-- Footer -->
   <line x1="24" y1="364" x2="856" y2="364" stroke="#e2e8f0" stroke-width="1" />
-  <text x="24" y="381" class="font legend">Only 3B active parameters run per token, so hybrid CPU/GPU placement plus MTP reaches 37.37 tok/s.</text>
+  <text x="24" y="381" class="font legend">Only 3B active parameters run per token, so repacked CPU MoE + GPU layers + MTP (n=2) reaches 56.86 tok/s.</text>
   <text x="856" y="381" text-anchor="end" class="font legend">Source: docs/results.md</text>
 </svg>
