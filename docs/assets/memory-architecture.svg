@@ -1,110 +1,149 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 392" width="880" height="392" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">How a 32.9 GB model runs on an 8 GiB GPU</title>
-  <desc id="arch-desc">Memory layout for Qwen4-35B-A3B Q4_K_M in the Fastest 16K profile on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) and 46 GiB host RAM. Host RAM holds the first 34 layers of repacked MoE experts via --load-mode none, resident per-layer embeddings, and prompt cache checkpoints (~27.2 GiB RSS). GPU VRAM holds all non-expert layers, 16K f16 KV cache, the last 6 layers of MoE experts, 1024/512 batch buffers, and the 1.09 GB Q4_0 MTP draft model (n=2), leaving 714 MiB free VRAM.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 462" width="880" height="462" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">How a 32.9 GB model runs at 56.9 tok/s on an 8 GiB GPU</title>
+  <desc id="arch-desc">Memory architecture for 40-layer Qwen4-35B-A3B Q4_K_M in the Fastest 16K profile on native Ubuntu with an RTX 3060 Ti (8 GiB VRAM) and 46 GiB host RAM. Only 3B of 35B parameters run per token. System RAM (~27.2 GiB used) holds layers 1 to 34 of repacked MoE experts, resident embeddings, and a 512 MiB prompt prefix cache. GPU VRAM (7,127 MiB peak used, 714 MiB free) holds attention and 16K f16 KV cache, layers 35 to 40 of MoE experts, and the 1.09 GB Q4_0 MTP draft model (n=2), reaching 1.09 s first token and 56.9 tok/s decode.</desc>
 
   <defs>
     <style>
       .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
-      .title { font-size: 16px; font-weight: 600; fill: #0f172a; }
-      .subtitle { font-size: 12px; fill: #475569; }
-      .panel-title { font-size: 13px; font-weight: 600; fill: #0f172a; }
-      .panel-sub { font-size: 10.5px; fill: #64748b; }
-      .block-title { font-size: 12px; font-weight: 600; fill: #0f172a; }
-      .block-sub { font-size: 10.5px; fill: #334155; }
-      .badge-text { font-size: 10.5px; font-weight: 600; fill: #1e40af; }
-      .api-title { font-size: 12px; font-weight: 600; fill: #0f172a; }
-      .api-sub { font-size: 10.5px; fill: #475569; }
-      .legend { font-size: 10.5px; fill: #475569; }
+      .title { font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .kpi-label { font-size: 11px; font-weight: 600; fill: #475569; }
+      .kpi-val-blue { font-size: 13px; font-weight: 700; fill: #1d4ed8; }
+      .kpi-val-teal { font-size: 13px; font-weight: 700; fill: #0f766e; }
+      .kpi-val-purple { font-size: 13px; font-weight: 700; fill: #6d28d9; }
+      .panel-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .panel-badge { font-size: 11px; font-weight: 600; fill: #334155; }
+      .bar-caption { font-size: 10.5px; fill: #64748b; }
+      .block-title { font-size: 12.5px; font-weight: 600; fill: #0f172a; }
+      .block-sub { font-size: 11px; fill: #475569; }
+      .tag { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+      .tag-green { font-size: 11px; font-weight: 700; fill: #065f46; }
+      .bridge-bold { font-size: 11.5px; font-weight: 700; fill: #1e40af; }
+      .bridge-sub { font-size: 10.5px; fill: #475569; }
+      .api-title { font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .api-sub { font-size: 11px; fill: #475569; }
     </style>
-    <marker id="arrow-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="arrow-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
     </marker>
-    <marker id="arrow-left" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <marker id="arrow-l" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 10 1 L 0 5 L 10 9 z" fill="#475569" />
     </marker>
   </defs>
 
-  <!-- Card container -->
-  <rect x="0.5" y="0.5" width="879" height="391" rx="12" fill="#ffffff" stroke="#d0d7de" />
+  <!-- Outer card -->
+  <rect x="0.5" y="0.5" width="879" height="461" rx="12" fill="#ffffff" stroke="#cbd5e1" />
 
   <!-- Header -->
-  <text x="24" y="32" class="font title">How a 32.9 GB model runs on an 8 GiB GPU</text>
-  <text x="24" y="51" class="font subtitle">Memory split for Qwen4-35B-A3B (Q4_K_M) in the Fastest 16K profile on RTX 3060 Ti (Native Ubuntu)</text>
-  <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="32" class="font title">How a 32.9 GB model runs at 56.9 tok/s on an 8 GiB GPU</text>
+  <text x="24" y="52" class="font subtitle">Fastest 16K profile for 40-layer Qwen4-35B-A3B (Q4_K_M) on RTX 3060 Ti + 46 GiB Ubuntu host</text>
 
-  <!-- Left Panel: Host RAM -->
-  <rect x="24" y="78" width="364" height="218" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-  <text x="40" y="100" class="font panel-title">Host RAM (CPU, 8 threads)</text>
-  <text x="40" y="116" class="font panel-sub">46 GiB visible on native Ubuntu (~27.2 GiB RSS resident)</text>
+  <!-- Top KPI strip -->
+  <rect x="24" y="66" width="276" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="38" y="84" class="font kpi-label">SPARSE MOE ARCHITECTURE</text>
+  <text x="38" y="102" class="font kpi-val-blue">Only 3B of 35B active per token</text>
 
-  <!-- Host block 1: CPU MoE experts -->
-  <rect x="40" y="128" width="332" height="62" rx="7" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
-  <text x="52" y="149" class="font block-title">First 34 layers of MoE experts (repacked)</text>
-  <text x="52" y="166" class="mono block-sub">--cpu-expert-layers 34 --load-mode none</text>
-  <text x="52" y="181" class="font block-sub">CPU weight repacking lifts prefill by +49%</text>
+  <rect x="312" y="66" width="264" height="46" rx="8" fill="#f0fdfa" stroke="#99f6e4" />
+  <text x="326" y="84" class="font kpi-label">PROMPT READING (TTFT)</text>
+  <text x="326" y="102" class="font kpi-val-teal">1.09 s first token (477 tok/s)</text>
 
-  <!-- Host block 2: Resident embeddings -->
-  <rect x="40" y="198" width="332" height="42" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
-  <text x="52" y="216" class="font block-title">Per-layer embedding table (resident in RAM)</text>
-  <text x="52" y="232" class="mono block-sub">--lazy-mode off (default with --load-mode none)</text>
+  <rect x="588" y="66" width="268" height="46" rx="8" fill="#f5f3ff" stroke="#ddd6fe" />
+  <text x="602" y="84" class="font kpi-label">TOKEN GENERATION (MTP n=2)</text>
+  <text x="602" y="102" class="font kpi-val-purple">56.9 tok/s (70% draft accepted)</text>
 
-  <!-- Host block 3: Cache checkpoints -->
-  <rect x="40" y="247" width="332" height="39" rx="7" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
-  <text x="52" y="263" class="font block-title">Prompt cache checkpoints</text>
-  <text x="52" y="278" class="mono block-sub">CACHE_RAM=512, CTX_CHECKPOINTS=2</text>
+  <!-- Left Panel: System RAM -->
+  <rect x="24" y="126" width="380" height="260" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="40" y="150" class="font panel-title">System RAM (CPU, 8 threads)</text>
+  <rect x="270" y="135" width="118" height="22" rx="11" fill="#e2e8f0" />
+  <text x="329" y="150" text-anchor="middle" class="font panel-badge">~27.2 / 46 GiB</text>
 
-  <!-- Center Bridge: PCIe / Sparse MoE -->
-  <text x="440" y="142" text-anchor="middle" class="font panel-sub">PCIe transfer</text>
-  <line x1="398" y1="156" x2="480" y2="156" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" marker-start="url(#arrow-left)" />
-  <rect x="396" y="170" width="88" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1" />
-  <text x="440" y="189" text-anchor="middle" class="font badge-text">3B active</text>
-  <text x="440" y="204" text-anchor="middle" class="font panel-sub">of 35B total</text>
-  <text x="440" y="232" text-anchor="middle" class="font panel-sub">Sparse MoE</text>
-  <text x="440" y="246" text-anchor="middle" class="font panel-sub">per token</text>
+  <!-- Proportional 46 GiB RAM bar (348px total: 206px used, 142px free) -->
+  <rect x="40" y="164" width="348" height="10" rx="5" fill="#e2e8f0" />
+  <rect x="40" y="164" width="206" height="10" rx="5" fill="#38bdf8" />
+  <text x="40" y="188" class="font bar-caption">Repacked weights stay in RAM (0 disk page faults after load)</text>
+
+  <!-- RAM Block 1 -->
+  <rect x="40" y="198" width="348" height="62" rx="7" fill="#e0f2fe" stroke="#7dd3fc" />
+  <text x="52" y="218" class="font block-title">MoE Experts: Layers 1 to 34 (of 40)</text>
+  <rect x="292" y="204" width="84" height="19" rx="9.5" fill="#bae6fd" />
+  <text x="334" y="217" text-anchor="middle" class="font tag">Repacked</text>
+  <text x="52" y="236" class="mono block-sub">--cpu-expert-layers 34 --load-mode none</text>
+  <text x="52" y="251" class="font block-sub">CPU tensor repacking raises prefill speed by +49%</text>
+
+  <!-- RAM Block 2 -->
+  <rect x="40" y="268" width="348" height="50" rx="7" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="52" y="288" class="font block-title">Token and Per-Layer Embeddings</text>
+  <rect x="296" y="274" width="80" height="19" rx="9.5" fill="#f1f5f9" />
+  <text x="336" y="287" text-anchor="middle" class="font tag">Resident</text>
+  <text x="52" y="306" class="font block-sub">Loaded upfront with <tspan class="mono">--lazy-mode off</tspan></text>
+
+  <!-- RAM Block 3 -->
+  <rect x="40" y="326" width="348" height="48" rx="7" fill="#f0fdfa" stroke="#99f6e4" />
+  <text x="52" y="346" class="font block-title">Prompt Prefix Cache Checkpoints</text>
+  <rect x="304" y="332" width="72" height="19" rx="9.5" fill="#ccfbf1" />
+  <text x="340" y="345" text-anchor="middle" class="font tag">512 MiB</text>
+  <text x="52" y="364" class="font block-sub">Reuses unchanged chat prefixes (3.1x faster follow-ups)</text>
+
+  <!-- Center Bridge: PCIe -->
+  <text x="440" y="224" text-anchor="middle" class="font bridge-sub">PCIe link</text>
+  <line x1="410" y1="238" x2="470" y2="238" stroke="#475569" stroke-width="1.6" marker-start="url(#arrow-l)" marker-end="url(#arrow-r)" />
+  <rect x="408" y="250" width="64" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="440" y="269" text-anchor="middle" class="font bridge-bold">3B</text>
+  <text x="440" y="284" text-anchor="middle" class="font bridge-sub">per token</text>
 
   <!-- Right Panel: GPU VRAM -->
-  <rect x="492" y="78" width="364" height="218" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.2" />
-  <text x="508" y="100" class="font panel-title">GPU VRAM (8 GiB RTX 3060 Ti)</text>
-  <text x="508" y="116" class="font panel-sub">7,127 MiB peak used on bench, 714 MiB min free</text>
+  <rect x="476" y="126" width="380" height="260" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.2" />
+  <text x="492" y="150" class="font panel-title">GPU VRAM (RTX 3060 Ti, 8 GiB)</text>
+  <rect x="720" y="135" width="120" height="22" rx="11" fill="#dbeafe" />
+  <text x="780" y="150" text-anchor="middle" class="font panel-badge">7,127 MiB peak</text>
 
-  <!-- GPU block 1: Attention, dense, KV -->
-  <rect x="508" y="128" width="332" height="44" rx="7" fill="#dbeafe" stroke="#60a5fa" stroke-width="1" />
-  <text x="520" y="147" class="font block-title">Attention, dense layers, 16K f16 KV cache</text>
-  <text x="520" y="163" class="font block-sub">--gpu-layers all (~3,212 MiB base estimate)</text>
+  <!-- Segmented 8 GiB VRAM bar (348px total: 136px base + 110px experts + 71px MTP + 31px free) -->
+  <rect x="492" y="164" width="348" height="10" rx="5" fill="#d1fae5" />
+  <rect x="492" y="164" width="136" height="10" rx="3" fill="#3b82f6" />
+  <rect x="630" y="164" width="108" height="10" rx="2" fill="#6366f1" />
+  <rect x="740" y="164" width="68" height="10" rx="2" fill="#8b5cf6" />
+  <rect x="810" y="164" width="30" height="10" rx="3" fill="#10b981" />
+  <text x="492" y="188" class="font bar-caption">8 GiB split: attention + KV | 6 MoE layers | MTP draft | 714 MiB free</text>
 
-  <!-- GPU block 2: Later MoE experts -->
-  <rect x="508" y="178" width="332" height="34" rx="7" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1" />
-  <text x="520" y="193" class="font block-title">Last 6 layers' MoE experts on GPU</text>
-  <text x="520" y="206" class="font block-sub">+2,592 MiB at 34 CPU layers (~432 MiB per layer)</text>
+  <!-- VRAM Block 1 -->
+  <rect x="492" y="198" width="348" height="46" rx="7" fill="#dbeafe" stroke="#60a5fa" />
+  <text x="504" y="217" class="font block-title">Attention, Dense Layers, 16K f16 KV</text>
+  <rect x="756" y="203" width="72" height="19" rx="9.5" fill="#bfdbfe" />
+  <text x="792" y="216" text-anchor="middle" class="font tag">~3.1 GiB</text>
+  <text x="504" y="234" class="font block-sub"><tspan class="mono">--gpu-layers all</tspan> (switch KV to <tspan class="mono">q8_0</tspan> at 32K to 64K)</text>
 
-  <!-- GPU block 3: MTP + batching -->
-  <rect x="508" y="218" width="332" height="34" rx="7" fill="#ede9fe" stroke="#a78bfa" stroke-width="1" />
-  <text x="520" y="233" class="font block-title">MTP draft (n=2) + 1024 / 512 batch buffers</text>
-  <text x="520" y="246" class="font block-sub">1.09 GB Q4_0 draft on GPU (70% draft acceptance)</text>
+  <!-- VRAM Block 2 -->
+  <rect x="492" y="250" width="348" height="46" rx="7" fill="#e0e7ff" stroke="#818cf8" />
+  <text x="504" y="269" class="font block-title">MoE Experts: Layers 35 to 40 (6 layers)</text>
+  <rect x="756" y="255" width="72" height="19" rx="9.5" fill="#c7d2fe" />
+  <text x="792" y="268" text-anchor="middle" class="font tag">~2.5 GiB</text>
+  <text x="504" y="286" class="font block-sub">Last 6 expert layers on GPU (~432 MiB per layer)</text>
 
-  <!-- GPU block 4: Free VRAM -->
-  <rect x="508" y="258" width="332" height="26" rx="7" fill="#d1fae5" stroke="#34d399" stroke-width="1" />
-  <text x="520" y="275" class="font block-title">Free headroom: 714 MiB</text>
-  <text x="828" y="275" text-anchor="end" class="font block-sub">(4,326 MiB if all CPU)</text>
+  <!-- VRAM Block 3 -->
+  <rect x="492" y="302" width="348" height="46" rx="7" fill="#ede9fe" stroke="#a78bfa" />
+  <text x="504" y="321" class="font block-title">MTP Draft (Q4_0, n=2) + Batch Buffers</text>
+  <rect x="756" y="307" width="72" height="19" rx="9.5" fill="#ddd6fe" />
+  <text x="792" y="320" text-anchor="middle" class="font tag">~1.4 GiB</text>
+  <text x="504" y="338" class="font block-sub">1.09 GB GPU draft model + <tspan class="mono">1024/512</tspan> prompt batches</text>
 
-  <!-- Bottom strip: Serving API -->
-  <rect x="24" y="310" width="832" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
-  <text x="40" y="329" class="font api-title">llama-server b13024 (CUDA 12.8)</text>
-  <text x="40" y="344" class="mono api-sub">qwen4 serve --load-mode none --mtp</text>
+  <!-- VRAM Block 4 -->
+  <rect x="492" y="354" width="348" height="24" rx="6" fill="#d1fae5" stroke="#34d399" />
+  <text x="504" y="370" class="font tag-green">Free VRAM headroom: 714 MiB</text>
+  <text x="828" y="370" text-anchor="end" class="font block-sub">(4,326 MiB if all CPU)</text>
 
-  <line x1="274" y1="332" x2="306" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
+  <!-- Bottom API Strip -->
+  <rect x="24" y="398" width="832" height="48" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="40" y="418" class="font api-title">qwen4 serve (llama.cpp b13024)</text>
+  <text x="40" y="435" class="font api-sub">Verified GGUF shards + CUDA 12.8</text>
 
-  <text x="318" y="329" class="mono api-title">http://127.0.0.1:8080/v1</text>
-  <text x="318" y="344" class="font api-sub">Model ID: qwen4, --jinja tool calling, 16K or 64K context</text>
+  <line x1="258" y1="422" x2="294" y2="422" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-r)" />
 
-  <line x1="612" y1="332" x2="644" y2="332" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-right)" />
+  <text x="308" y="418" class="mono api-title">http://127.0.0.1:8080/v1</text>
+  <text x="308" y="435" class="font api-sub">Model ID: <tspan class="mono">qwen4</tspan>, native tool calling (<tspan class="mono">--jinja</tspan>), 16K or 64K context</text>
 
-  <text x="656" y="329" class="font api-title">Local clients</text>
-  <text x="656" y="344" class="font api-sub">Coding agents, OpenAI SDK, Web UI</text>
+  <line x1="654" y1="422" x2="688" y2="422" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow-r)" />
 
-  <!-- Footer -->
-  <line x1="24" y1="364" x2="856" y2="364" stroke="#e2e8f0" stroke-width="1" />
-  <text x="24" y="381" class="font legend">Only 3B active parameters run per token, so repacked CPU MoE + GPU layers + MTP (n=2) reaches 56.86 tok/s.</text>
-  <text x="856" y="381" text-anchor="end" class="font legend">Source: docs/results.md</text>
+  <text x="702" y="418" class="font api-title">Local Clients</text>
+  <text x="702" y="435" class="font api-sub">Coding agents and web UI</text>
 </svg>

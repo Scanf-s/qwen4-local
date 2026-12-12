@@ -1,95 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 426" width="880" height="426" role="img" aria-labelledby="eval-title eval-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 452" width="880" height="452" role="img" aria-labelledby="eval-title eval-desc">
   <title id="eval-title">Real-world C++ coding evaluation across six tasks</title>
-  <desc id="eval-desc">Scorecard of six C++ development tasks tested with Qwen4-35B-A3B Q4_K_M on an isolated streambrew snapshot. Code review (13 s) and single-file bug fix (22 s) passed on the first try. CTest failure diagnosis (56 s) and C++ regression test (101 s) passed after retries with feedback. Two-file CLI feature (150 s) passed after splitting per file. Source search and docs worked in 35 s once given the declaration range.</desc>
+  <desc id="eval-desc">Scorecard of six C++ development tasks tested with Qwen4-35B-A3B Q4_K_M on an isolated streambrew snapshot (ef8896f), checked with the local C++ compiler and CTest. Code review (13 s) and single-file bug fix (22 s) passed on the first try. CTest failure diagnosis (56 s, 2 tries) and C++ regression test (101 s, 3 tries) passed with build feedback. Source search and docs (35 s) worked once given the declaration range, and the two-file CLI feature (150 s) passed after splitting per file.</desc>
 
   <defs>
     <style>
       .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
-      .title { font-size: 16px; font-weight: 600; fill: #0f172a; }
-      .subtitle { font-size: 12px; fill: #475569; }
-      .col-head { font-size: 11.5px; font-weight: 600; fill: #475569; }
-      .task-name { font-size: 12.5px; font-weight: 600; fill: #0f172a; }
-      .time-val { font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .title { font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .col-head { font-size: 11.5px; font-weight: 700; fill: #475569; }
+      .task-name { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .time-val { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
       .note { font-size: 12px; fill: #334155; }
-      .pill-green { font-size: 11px; font-weight: 600; fill: #065f46; }
-      .pill-blue { font-size: 11px; font-weight: 600; fill: #075985; }
-      .pill-amber { font-size: 11px; font-weight: 600; fill: #92400e; }
-      .takeaway-bold { font-size: 11.5px; font-weight: 600; fill: #0f172a; }
-      .takeaway { font-size: 11.5px; fill: #334155; }
-      .legend { font-size: 10.5px; fill: #64748b; }
+      .pill-green { font-size: 11px; font-weight: 700; fill: #065f46; }
+      .pill-blue { font-size: 11px; font-weight: 700; fill: #075985; }
+      .pill-amber { font-size: 11px; font-weight: 700; fill: #92400e; }
+      .takeaway-bold { font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .takeaway { font-size: 12px; fill: #334155; }
+      .footnote { font-size: 10.5px; fill: #64748b; }
     </style>
   </defs>
 
   <!-- Card container -->
-  <rect x="0.5" y="0.5" width="879" height="425" rx="12" fill="#ffffff" stroke="#d0d7de" />
+  <rect x="0.5" y="0.5" width="879" height="451" rx="12" fill="#ffffff" stroke="#cbd5e1" />
 
   <!-- Header -->
-  <text x="24" y="32" class="font title">Real-world C++ coding evaluation (6 tasks)</text>
-  <text x="24" y="51" class="font subtitle">Qwen4-35B-A3B Q4_K_M on isolated streambrew snapshot (ef8896f), checked with compiler and CTest</text>
-  <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="32" class="font title">Real-world C++ coding evaluation (6 repository tasks)</text>
+  <text x="24" y="52" class="font subtitle">Qwen4-35B-A3B (Q4_K_M) on isolated streambrew snapshot (ef8896f), checked with C++ compiler and CTest</text>
+  <line x1="24" y1="66" x2="856" y2="66" stroke="#e2e8f0" stroke-width="1" />
 
   <!-- Table header -->
-  <text x="24" y="86" class="font col-head">Task</text>
-  <text x="206" y="86" class="font col-head">Outcome</text>
-  <text x="394" y="86" text-anchor="end" class="font col-head">Model time</text>
-  <text x="418" y="86" class="font col-head">Verification result</text>
-  <line x1="24" y1="95" x2="856" y2="95" stroke="#cbd5e1" stroke-width="1" />
+  <text x="38" y="88" class="font col-head">Task</text>
+  <text x="286" y="88" text-anchor="middle" class="font col-head">Outcome</text>
+  <text x="424" y="88" text-anchor="end" class="font col-head">Model time</text>
+  <text x="452" y="88" class="font col-head">Compiler and CTest verification</text>
+  <line x1="24" y1="98" x2="856" y2="98" stroke="#cbd5e1" stroke-width="1.2" />
 
   <!-- Row 1: Code review -->
-  <text x="24" y="122" class="font task-name">Code review</text>
-  <rect x="206" y="106" width="114" height="22" rx="11" fill="#d1fae5" />
-  <text x="263" y="121" text-anchor="middle" class="font pill-green">Passed (1st try)</text>
-  <text x="387" y="122" text-anchor="end" class="mono time-val">13 s</text>
-  <text x="418" y="122" class="font note">Caught EOS buffering bug, confirmed by custom repro test</text>
-  <line x1="24" y1="138" x2="856" y2="138" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="24" y="108" width="4" height="26" rx="2" fill="#10b981" />
+  <text x="38" y="126" class="font task-name">Code review</text>
+  <rect x="224" y="109" width="124" height="24" rx="12" fill="#d1fae5" />
+  <text x="286" y="125" text-anchor="middle" class="font pill-green">Passed (1st try)</text>
+  <text x="424" y="126" text-anchor="end" class="mono time-val">13 s</text>
+  <text x="452" y="126" class="font note">Caught EOS buffering bug, confirmed by reproduction test</text>
+  <line x1="24" y1="143" x2="856" y2="143" stroke="#f1f5f9" stroke-width="1" />
 
   <!-- Row 2: Single-file bug fix -->
-  <text x="24" y="165" class="font task-name">Single-file bug fix</text>
-  <rect x="206" y="149" width="114" height="22" rx="11" fill="#d1fae5" />
-  <text x="263" y="164" text-anchor="middle" class="font pill-green">Passed (1st try)</text>
-  <text x="387" y="165" text-anchor="end" class="mono time-val">22 s</text>
-  <text x="418" y="165" class="font note">Produced minimal patch, passed all 3 existing CTests</text>
-  <line x1="24" y1="181" x2="856" y2="181" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="24" y="151" width="4" height="26" rx="2" fill="#10b981" />
+  <text x="38" y="169" class="font task-name">Single-file bug fix</text>
+  <rect x="224" y="152" width="124" height="24" rx="12" fill="#d1fae5" />
+  <text x="286" y="168" text-anchor="middle" class="font pill-green">Passed (1st try)</text>
+  <text x="424" y="169" text-anchor="end" class="mono time-val">22 s</text>
+  <text x="452" y="169" class="font note">Minimal patch compiled cleanly and passed all 3 CTests</text>
+  <line x1="24" y1="186" x2="856" y2="186" stroke="#f1f5f9" stroke-width="1" />
 
   <!-- Row 3: CTest failure diagnosis -->
-  <text x="24" y="208" class="font task-name">CTest failure diagnosis</text>
-  <rect x="206" y="192" width="114" height="22" rx="11" fill="#e0f2fe" />
-  <text x="263" y="207" text-anchor="middle" class="font pill-blue">Passed (2 tries)</text>
-  <text x="387" y="208" text-anchor="end" class="mono time-val">56 s</text>
-  <text x="418" y="208" class="font note">Found root cause, completed fix steps after 360-token cap</text>
-  <line x1="24" y1="224" x2="856" y2="224" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="24" y="194" width="4" height="26" rx="2" fill="#0ea5e9" />
+  <text x="38" y="212" class="font task-name">CTest failure diagnosis</text>
+  <rect x="224" y="195" width="124" height="24" rx="12" fill="#e0f2fe" />
+  <text x="286" y="211" text-anchor="middle" class="font pill-blue">Passed (2 tries)</text>
+  <text x="424" y="212" text-anchor="end" class="mono time-val">56 s</text>
+  <text x="452" y="212" class="font note">Found root cause, finished fix steps after raising token cap</text>
+  <line x1="24" y1="229" x2="856" y2="229" stroke="#f1f5f9" stroke-width="1" />
 
   <!-- Row 4: C++ regression test -->
-  <text x="24" y="251" class="font task-name">C++ regression test</text>
-  <rect x="206" y="235" width="114" height="22" rx="11" fill="#e0f2fe" />
-  <text x="263" y="250" text-anchor="middle" class="font pill-blue">Passed (3 tries)</text>
-  <text x="387" y="251" text-anchor="end" class="mono time-val">101 s</text>
-  <text x="418" y="251" class="font note">Compiled and caught all 3 injected bugs after error log</text>
-  <line x1="24" y1="267" x2="856" y2="267" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="24" y="237" width="4" height="26" rx="2" fill="#0ea5e9" />
+  <text x="38" y="255" class="font task-name">C++ regression test</text>
+  <rect x="224" y="238" width="124" height="24" rx="12" fill="#e0f2fe" />
+  <text x="286" y="254" text-anchor="middle" class="font pill-blue">Passed (3 tries)</text>
+  <text x="424" y="255" text-anchor="end" class="mono time-val">101 s</text>
+  <text x="452" y="255" class="font note">Compiled after build log feedback, caught all 3 injected bugs</text>
+  <line x1="24" y1="272" x2="856" y2="272" stroke="#f1f5f9" stroke-width="1" />
 
-  <!-- Row 5: Two-file CLI feature -->
-  <text x="24" y="294" class="font task-name">Two-file CLI feature</text>
-  <rect x="206" y="278" width="114" height="22" rx="11" fill="#fef3c7" />
-  <text x="263" y="293" text-anchor="middle" class="font pill-amber">Passed (split)</text>
-  <text x="387" y="294" text-anchor="end" class="mono time-val">150 s</text>
-  <text x="418" y="294" class="font note">Passed 3 CTests and 21 CLI checks after per-file split</text>
-  <line x1="24" y1="310" x2="856" y2="310" stroke="#f1f5f9" stroke-width="1" />
+  <!-- Row 5: Source search and docs -->
+  <rect x="24" y="280" width="4" height="26" rx="2" fill="#f59e0b" />
+  <text x="38" y="298" class="font task-name">Source search and docs</text>
+  <rect x="224" y="281" width="124" height="24" rx="12" fill="#fef3c7" />
+  <text x="286" y="297" text-anchor="middle" class="font pill-amber">Scoped retry</text>
+  <text x="424" y="298" text-anchor="end" class="mono time-val">35 s</text>
+  <text x="425" y="298" class="font time-val">*</text>
+  <text x="452" y="298" class="font note">Failed open search, succeeded once given declaration lines</text>
+  <line x1="24" y1="315" x2="856" y2="315" stroke="#f1f5f9" stroke-width="1" />
 
-  <!-- Row 6: Source search and docs -->
-  <text x="24" y="337" class="font task-name">Source search and docs</text>
-  <rect x="206" y="321" width="114" height="22" rx="11" fill="#fef3c7" />
-  <text x="263" y="336" text-anchor="middle" class="font pill-amber">Needs scope</text>
-  <text x="387" y="337" text-anchor="end" class="mono time-val">35 s</text>
-  <text x="389" y="337" class="mono time-val">*</text>
-  <text x="418" y="337" class="font note">Failed open search, worked once declaration range given</text>
+  <!-- Row 6: Two-file CLI feature -->
+  <rect x="24" y="323" width="4" height="26" rx="2" fill="#f59e0b" />
+  <text x="38" y="341" class="font task-name">Two-file CLI feature</text>
+  <rect x="224" y="324" width="124" height="24" rx="12" fill="#fef3c7" />
+  <text x="286" y="340" text-anchor="middle" class="font pill-amber">Split by file</text>
+  <text x="424" y="341" text-anchor="end" class="mono time-val">150 s</text>
+  <text x="452" y="341" class="font note">Passed 3 CTests and 21 CLI checks after splitting per file</text>
 
   <!-- Takeaway callout -->
-  <rect x="24" y="356" width="832" height="36" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
-  <rect x="24" y="356" width="4" height="36" rx="2" fill="#2563eb" />
-  <text x="38" y="378" class="font takeaway"><tspan class="takeaway-bold">Practical takeaway:</tspan> Strong on focused reviews and single-file fixes. Split multi-file tasks and pass exact file ranges or build logs.</text>
+  <rect x="24" y="364" width="832" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <rect x="24" y="364" width="5" height="54" rx="2.5" fill="#2563eb" />
+  <text x="42" y="385" class="font takeaway"><tspan class="takeaway-bold">Best fit:</tspan> Fast and reliable on focused code reviews, single-file bug fixes, and compiler/CTest log diagnosis.</text>
+  <text x="42" y="405" class="font takeaway"><tspan class="takeaway-bold">How to prompt:</tspan> Pass exact file line ranges and split multi-file changes into one file per turn with build feedback.</text>
 
   <!-- Footer -->
-  <text x="24" y="412" class="font legend">*35 s on scoped retry (open search ran 100 s and failed). Measured on earlier 4,096-token server before 16K tuning.</text>
-  <text x="856" y="412" text-anchor="end" class="font legend">Source: evaluation/RESULTS.md</text>
+  <text x="24" y="438" class="font footnote">*35 s on scoped retry (open search ran 100 s and failed). Measured on earlier 4,096-token WSL2 setup before 16K to 64K tuning.</text>
+  <text x="856" y="438" text-anchor="end" class="font footnote">Source: evaluation/RESULTS.md</text>
 </svg>
